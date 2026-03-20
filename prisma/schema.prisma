@@ -1,0 +1,83 @@
+// echomind-backend/prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  typingPatterns  TypingPattern[]
+  sleepPatterns   SleepPattern[]
+  activityPatterns ActivityPattern[]
+  socialPatterns  SocialPattern[]
+  alerts          Alert[]
+}
+
+model TypingPattern {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  timestamp   DateTime @default(now())
+  typingSpeed Float
+  errorRate   Float
+  pauseCount  Int
+  sessionTime Int
+}
+
+model SleepPattern {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  date        DateTime @unique()
+  bedtime     DateTime
+  wakeTime    DateTime
+  phoneUses   Int
+  sleepHours  Float
+  quality     Int?
+}
+
+model ActivityPattern {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  date          DateTime @unique()
+  steps         Int
+  activeMinutes Int
+  distance      Float?
+}
+
+model SocialPattern {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  date         DateTime @unique()
+  messagesSent Int
+  messagesRecv Int
+  callsMade    Int
+  callsRecv    Int
+  socialScore  Float
+}
+
+model Alert {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  type     String
+  severity Float
+  message  String
+  isRead   Boolean  @default(false)
+
+  @@index([userId, createdAt])
+}
